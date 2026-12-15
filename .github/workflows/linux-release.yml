@@ -1,6 +1,9 @@
 name: 检查上游并发布 Linux 安装包
 
 on:
+  schedule:
+    # 20:00 UTC is 04:00 the next day in Asia/Shanghai.
+    - cron: '0 20 * * *'
   workflow_dispatch:
     inputs:
       tag:
@@ -36,7 +39,7 @@ jobs:
         run: ./live-editor/scripts/follow-upstream-linux.sh --check "$RELEASE_TAG"
 
       - name: Check for an existing public release
-        if: inputs.publish
+        if: github.event_name == 'schedule' || inputs.publish
         id: existing
         env:
           GH_TOKEN: ${{ github.token }}
@@ -60,7 +63,7 @@ jobs:
         run: ./live-editor/scripts/follow-upstream-linux.sh --build "$RELEASE_TAG"
 
       - name: Save verified packages without publishing a Release
-        if: ${{ !inputs.publish }}
+        if: github.event_name == 'workflow_dispatch' && !inputs.publish
         uses: actions/upload-artifact@v4
         with:
           name: linux-${{ steps.upstream.outputs.tag }}
@@ -69,7 +72,7 @@ jobs:
           compression-level: 0
 
       - name: Publish to this fork
-        if: inputs.publish && steps.existing.outputs.published != 'true'
+        if: (github.event_name == 'schedule' || inputs.publish) && steps.existing.outputs.published != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.upstream.outputs.tag }}
