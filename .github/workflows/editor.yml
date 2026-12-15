@@ -2,9 +2,9 @@ name: Editor checks
 on:
   push:
     branches: [main]
-    paths-ignore: ['website/**', 'docs/**', 'README.md', 'CONTRIBUTING.md', '.github/workflows/website.yml']
+    paths-ignore: ['website/**', 'docs/**', 'README.md', 'CONTRIBUTING.md', '.github/workflows/website.yml', '.github/workflows/linux-release.yml', 'live-editor/desktop-linux/**', 'live-editor/scripts/build-linux.sh', 'live-editor/scripts/follow-upstream-linux.sh', 'live-editor/docs/LINUX.md', 'LINUX-NOTICE.md']
   pull_request:
-    paths-ignore: ['website/**', 'docs/**', 'README.md', 'CONTRIBUTING.md', '.github/workflows/website.yml']
+    paths-ignore: ['website/**', 'docs/**', 'README.md', 'CONTRIBUTING.md', '.github/workflows/website.yml', '.github/workflows/linux-release.yml', 'live-editor/desktop-linux/**', 'live-editor/scripts/build-linux.sh', 'live-editor/scripts/follow-upstream-linux.sh', 'live-editor/docs/LINUX.md', 'LINUX-NOTICE.md']
   workflow_dispatch:
 permissions:
   contents: read
