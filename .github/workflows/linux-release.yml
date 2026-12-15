@@ -1,14 +1,14 @@
-name: Linux release batch
+name: 检查上游并发布 Linux 安装包
 
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Upstream stable tag, for example v0.4.7. Leave blank for the latest stable tag."
+        description: "留空自动检查上游最新稳定版，也可指定 vX.Y.Z。"
         type: string
         required: false
       publish:
-        description: "Publish to GitHub Releases. Uncheck to build and verify only."
+        description: "构建验证通过后发布到 Releases（取消勾选则仅保存构建产物）。"
         type: boolean
         default: true
 
@@ -46,6 +46,11 @@ jobs:
             --json isDraft --jq .isDraft | grep -qx false; then
             echo 'published=true' >> "$GITHUB_OUTPUT"
             echo "$RELEASE_TAG is already published."
+            echo "### 已是最新版本，无需打包" >> "$GITHUB_STEP_SUMMARY"
+            echo "$RELEASE_TAG 已在本仓库公开发布。" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### 准备构建上游版本" >> "$GITHUB_STEP_SUMMARY"
+            echo "$RELEASE_TAG 将生成 DEB、AppImage 和 RPM 安装包。" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Build and verify Linux packages
