@@ -21,7 +21,7 @@ cd "$work/src"
 git -C /source -c safe.directory=/source ls-files -z -- \
   BililiveRecorder.Cli BililiveRecorder.Core BililiveRecorder.Flv \
   BililiveRecorder.ToolBox BililiveRecorder.Web Directory.Build.props BannedSymbols.txt \
-  GitVersion.yml global.json LICENSE THIRD_PARTY_NOTICES.md \
+  GitVersion.yml global.json LICENSE THIRD_PARTY_NOTICES.md shared \
   live-editor/server live-editor/shared live-editor/src live-editor/docs/licenses \
   live-editor/index.html live-editor/package.json live-editor/package-lock.json live-editor/vite.config.js |
   tar -cf - -C /source --null -T - | tar -xf -
@@ -55,6 +55,12 @@ app="$layout/usr/lib/caibo-recorder"
 doc="$layout/usr/share/doc/caibo-recorder"
 mkdir -p "$app/live-editor" "$app/runtime/node" "$doc"
 cp -R live-editor/{dist,server,shared,package.json} "$app/live-editor/"
+# Recent upstream versions share runtime modules with other products.
+# Older release tags do not have these modules.
+if compgen -G 'shared/*.mjs' > /dev/null; then
+  mkdir -p "$app/shared"
+  cp shared/*.mjs "$app/shared/"
+fi
 cp -R "$work/recorder" "$app/runtime/"
 install -m 755 /opt/caibo-node/bin/node "$app/runtime/node/node"
 install -m 755 "$linux/launcher.sh" "$app/caibo-recorder"
